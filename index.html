@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relato Narrativo — Trilhas do Desenvolvimento · 2 anos</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --navy: #1B2A4A; --gold-light: #e8d9a0;
+  --teal: #0F6E56; --teal-bg: #E1F5EE; --teal-border: #5DCAA5;
+  --border: #e0ddd8; --bg: #f7f6f3; --surface: #ffffff;
+  --text: #1a1a1a; --muted: #6b6b6b; --hint: #9b9b9b;
+  --red: #c0392b; --red-bg: #fdf0ee;
+}
+body { font-family: Georgia,'Times New Roman',serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:16px; -webkit-text-size-adjust:100%; }
+.app { max-width:780px; margin:0 auto; padding:1.25rem 1rem 5rem; }
+.header { padding-bottom:1rem; border-bottom:1px solid var(--border); margin-bottom:1.25rem; }
+.badge { display:inline-block; background:var(--teal-bg); color:var(--teal); font-family:system-ui,sans-serif; font-size:11px; font-weight:600; padding:3px 12px; border-radius:99px; border:1px solid var(--teal-border); margin-bottom:8px; letter-spacing:.05em; }
+.header h1 { font-size:20px; font-weight:400; color:var(--navy); line-height:1.3; }
+.header p { font-size:13px; color:var(--muted); margin-top:4px; font-family:system-ui,sans-serif; }
+.aluno-grid { display:grid; grid-template-columns:1fr; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1rem; margin-bottom:1rem; }
+.field-lbl { font-family:system-ui,sans-serif; font-size:10px; font-weight:700; color:var(--hint); text-transform:uppercase; letter-spacing:.07em; margin-bottom:5px; }
+.aluno-grid input, .aluno-grid select { width:100%; font-family:system-ui,sans-serif; font-size:16px; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); appearance:none; -webkit-appearance:none; }
+.aluno-grid input:focus, .aluno-grid select:focus { outline:none; border-color:var(--navy); }
+.sexo-row { display:flex; gap:10px; }
+.sexo-btn { flex:1; font-family:system-ui,sans-serif; font-size:14px; padding:10px; border-radius:8px; border:1.5px solid var(--border); background:var(--bg); color:var(--muted); cursor:pointer; text-align:center; transition:all .15s; -webkit-tap-highlight-color:transparent; }
+.sexo-btn.ativo { border-color:var(--navy); background:var(--navy); color:var(--gold-light); font-weight:600; }
+.prog-bar { display:flex; align-items:center; gap:10px; padding:10px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; margin-bottom:1rem; }
+.prog-track { flex:1; height:6px; background:var(--border); border-radius:99px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--navy); border-radius:99px; width:0%; transition:width .3s ease; }
+.prog-lbl { font-family:system-ui,sans-serif; font-size:12px; color:var(--muted); min-width:50px; text-align:right; white-space:nowrap; }
+.tabs-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:1rem; padding-bottom:4px; }
+.tabs-scroll::-webkit-scrollbar { display:none; }
+.tabs-row { display:flex; gap:6px; width:max-content; }
+.tab-btn { font-family:system-ui,sans-serif; font-size:13px; padding:8px 16px; border-radius:99px; border:1px solid var(--border); background:var(--surface); color:var(--muted); cursor:pointer; white-space:nowrap; min-height:36px; -webkit-tap-highlight-color:transparent; }
+.tab-btn.ativa { background:var(--navy); color:var(--gold-light); border-color:var(--navy); }
+.domain-section { display:none; }
+.domain-section.vis { display:block; animation:fadein .15s ease; }
+@keyframes fadein { from{opacity:0} to{opacity:1} }
+.domain-titulo { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.sub-lbl { font-family:system-ui,sans-serif; font-size:12px; color:var(--hint); font-style:italic; margin:14px 0 6px; }
+.item-row { display:flex; align-items:flex-start; gap:12px; padding:11px 6px; border-bottom:1px solid #f0ede8; cursor:pointer; border-radius:6px; -webkit-tap-highlight-color:transparent; }
+.item-row:last-child { border-bottom:none; }
+.item-row:active { background:#f0ede8; }
+.item-row input[type=checkbox] { margin-top:2px; flex-shrink:0; width:20px; height:20px; accent-color:var(--navy); cursor:pointer; }
+.item-row label { font-family:system-ui,sans-serif; font-size:14px; color:var(--text); line-height:1.55; cursor:pointer; }
+.item-row.marcado label { color:var(--hint); text-decoration:line-through; }
+.sep { border:none; border-top:1px solid var(--border); margin:1.75rem 0 1.25rem; }
+.sec-titulo { font-size:16px; font-weight:400; color:var(--navy); margin-bottom:4px; }
+.sec-hint { font-family:system-ui,sans-serif; font-size:13px; color:var(--hint); margin-bottom:10px; }
+.obs-area { width:100%; min-height:90px; font-family:system-ui,sans-serif; font-size:16px; padding:12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); resize:vertical; line-height:1.6; margin-bottom:14px; }
+.obs-area:focus { outline:none; border-color:var(--navy); }
+.btn-row { display:flex; flex-direction:column; gap:10px; }
+.btn-gerar { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--navy); color:var(--gold-light); font-family:system-ui,sans-serif; font-size:15px; font-weight:600; padding:14px 22px; border-radius:10px; border:none; cursor:pointer; min-height:50px; -webkit-tap-highlight-color:transparent; }
+.btn-gerar:active { opacity:.85; }
+.btn-sec { width:100%; display:flex; align-items:center; justify-content:center; gap:6px; font-family:system-ui,sans-serif; font-size:14px; padding:12px 16px; border-radius:10px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; min-height:46px; -webkit-tap-highlight-color:transparent; }
+.btn-sec:active { background:#f0ede8; }
+.erro-box { margin-top:12px; padding:12px 14px; background:var(--red-bg); border:1px solid #f5c6c0; border-radius:8px; font-family:system-ui,sans-serif; font-size:14px; color:var(--red); display:none; }
+.relato-box { margin-top:1.5rem; background:var(--surface); border-radius:10px; border:1px solid var(--border); padding:1.25rem; }
+.relato-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); gap:8px; }
+.relato-etiq { font-family:system-ui,sans-serif; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+.btn-copiar { font-family:system-ui,sans-serif; font-size:13px; font-weight:600; padding:8px 18px; border-radius:99px; border:1px solid var(--navy); background:var(--navy); color:var(--gold-light); cursor:pointer; white-space:nowrap; min-height:36px; -webkit-tap-highlight-color:transparent; }
+.btn-copiar.ok { background:var(--teal-bg); color:var(--teal); border-color:var(--teal-border); }
+.relato-txt { font-size:15px; line-height:1.9; color:var(--text); white-space:pre-wrap; }
+@media(min-width:600px){
+  .app{padding:2rem 1.5rem 4rem;}
+  .aluno-grid{grid-template-columns:2fr 1fr 1fr 1fr;}
+  .tabs-scroll{overflow-x:visible;}
+  .tabs-row{width:auto;flex-wrap:wrap;}
+  .tab-btn{font-size:12px;padding:5px 13px;min-height:auto;}
+  .btn-row{flex-direction:row;}
+  .btn-gerar{width:auto;min-height:auto;padding:10px 22px;font-size:13px;}
+  .btn-sec{width:auto;min-height:auto;padding:9px 16px;font-size:13px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="badge">Trilhas do Desenvolvimento · 2 anos</div>
+    <h1>Relato Narrativo do Portfólio</h1>
+    <p>Escola Projeto Lápis de Cor · Educação Infantil</p>
+  </div>
+
+  <div class="aluno-grid">
+    <div>
+      <div class="field-lbl">Nome do aluno</div>
+      <input id="f-nome" type="text" placeholder="Nome completo">
+    </div>
+    <div>
+      <div class="field-lbl">Sexo</div>
+      <div class="sexo-row">
+        <div class="sexo-btn ativo" id="sexo-f" onclick="setSexo('F')">♀ Menina</div>
+        <div class="sexo-btn" id="sexo-m" onclick="setSexo('M')">♂ Menino</div>
+      </div>
+    </div>
+    <div>
+      <div class="field-lbl">Professora</div>
+      <input id="f-prof" type="text" placeholder="Nome da professora">
+    </div>
+    <div>
+      <div class="field-lbl">Trimestre</div>
+      <select id="f-periodo">
+        <option value="1º trimestre">1º trimestre</option>
+        <option value="2º trimestre">2º trimestre</option>
+        <option value="3º trimestre">3º trimestre</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="prog-bar">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+    <span class="prog-lbl" id="plbl">0 / 0</span>
+  </div>
+
+  <div class="tabs-scroll"><div class="tabs-row" id="tabs-row"></div></div>
+  <div id="domains-wrap"></div>
+
+  <hr class="sep">
+  <h2 class="sec-titulo">Observações complementares</h2>
+  <p class="sec-hint">Acrescente observações livres que enriquecem o relato (opcional).</p>
+  <textarea class="obs-area" id="obs" placeholder="Ex.: Demonstra grande interesse por histórias, adora explorar a área externa..."></textarea>
+  <div class="btn-row">
+    <button class="btn-gerar" onclick="gerarRelato()">✦ Gerar relato narrativo</button>
+    <button class="btn-sec" onclick="limpar()">↺ Limpar tudo</button>
+  </div>
+  <div class="erro-box" id="erro-box"></div>
+
+  <div id="relato-box" style="display:none" class="relato-box">
+    <div class="relato-hdr">
+      <span class="relato-etiq">Relato gerado</span>
+      <button class="btn-copiar" id="btn-cp" onclick="copiar()">Copiar texto</button>
+    </div>
+    <div class="relato-txt" id="relato-txt"></div>
+  </div>
+</div>
+
+<script>
+// ─── GÊNERO ──────────────────────────────────────────────────────────────────
+let SEXO = 'F'; // padrão menina
+
+function setSexo(s) {
+  SEXO = s;
+  document.getElementById('sexo-f').classList.toggle('ativo', s==='F');
+  document.getElementById('sexo-m').classList.toggle('ativo', s==='M');
+}
+
+function aplicarGenero(txt, sexo) {
+  const M = sexo === 'M';
+  const idx = M ? 0 : 1;
+  const tokens = [
+    [/{O\/A}/g,                   ['O','A']],
+    [/{o\/a}/g,                   ['o','a']],
+    [/{Ele\/Ela}/g,               ['Ele','Ela']],
+    [/{ele\/ela}/g,               ['ele','ela']],
+    [/{do\/da}/g,                 ['do','da']],
+    [/{no\/na}/g,                 ['no','na']],
+    [/{ao\/à}/g,                  ['ao','à']],
+    [/{um\/uma}/g,                ['um','uma']],
+    [/{seu\/sua}/g,               ['seu','sua']],
+    [/{seus\/suas}/g,             ['seus','suas']],
+    [/{dele\/dela}/g,             ['dele','dela']],
+    [/{lo\/la}/g,                 ['lo','la']],
+    [/{proprio\/propria}/g,       ['próprio','própria']],
+    [/{mesmo\/mesma}/g,           ['mesmo','mesma']],
+    [/{sozinho\/sozinha}/g,       ['sozinho','sozinha']],
+    [/{contrariado\/contrariada}/g,['contrariado','contrariada']],
+    [/{molhado\/molhada}/g,       ['molhado','molhada']],
+    [/{satisfeito\/satisfeita}/g, ['satisfeito','satisfeita']],
+    [/{engajado\/engajada}/g,     ['engajado','engajada']],
+    [/{encantado\/encantada}/g,   ['encantado','encantada']],
+    [/{seguro\/segura}/g,         ['seguro','segura']],
+    [/{ativo\/ativa}/g,           ['ativo','ativa']],
+    [/{curioso\/curiosa}/g,       ['curioso','curiosa']],
+    [/{aluno\/aluna}/g,           ['aluno','aluna']],
+    [/{sua\/sua}/g,               ['seu','sua']],
+    [/{suas}/g,                   ['suas','suas']],
+    [/{sua}/g,                    ['sua','sua']],
+    [/\{\/a\}/g,                  ['','a']],
+  ];
+  tokens.forEach(([pat, vals]) => { txt = txt.replace(pat, vals[idx]); });
+  // Remove qualquer token residual {x/y} que tenha escapado
+  txt = txt.replace(/\{[a-zA-ZÀ-ú\/]+\}/g, '');
+  return txt;
+}
+
+// ─── DOMÍNIOS ────────────────────────────────────────────────────────────────
+const DOMINIOS = [
+  { label: "Socioemocional", grupos: [
+    { sub: "Reações afetivas e autorregulação", itens: [
+      "Expressa emoções básicas (alegria, tristeza, medo, irritação)",
+      "Oscila rapidamente entre estados emocionais (típico da idade)",
+      "Procura o adulto quando sente desconforto ou insegurança",
+      "Manifesta forte necessidade de proteção e acolhimento",
+      "Inicia pequenas tentativas de autonomia, mas frustra-se com facilidade",
+      "Pode reagir com choro quando contrariada",
+      "Começa a tolerar pequenas esperas com ajuda do adulto",
+      "Reage intensamente a mudanças na rotina"
+    ]},
+    { sub: "Interações sociais", itens: [
+      "Demonstra interesse crescente por outras crianças",
+      "Brinca paralelamente (ao lado, mas não com o colega)",
+      "Imita ações de adultos e pares",
+      "Compartilha descobertas com o professor",
+      "Necessita mediação frequente para dividir objetos",
+      "Observa as brincadeiras dos outros antes de participar",
+      "Busca o adulto como base de segurança afetiva"
+    ]}
+  ]},
+  { label: "Cognitivo", grupos: [
+    { sub: "Pensamento lógico inicial", itens: [
+      "Agrupa objetos por cor ou tamanho quando convidado",
+      "Reconhece noções simples: cheio/vazio, grande/pequeno, rápido/lento",
+      "Reconhece padrões simples em músicas, rotinas e histórias",
+      "Identifica onde objetos são guardados",
+      "Demonstra curiosidade por fenômenos do cotidiano"
+    ]},
+    { sub: "Curiosidade investigativa", itens: [
+      "Explora água, areia, massinha e blocos com intenção",
+      "Observa, repete e testa ações",
+      "Investiga objetos do ambiente espontaneamente",
+      "Faz perguntas simples (o que é?, cadê?)"
+    ]}
+  ]},
+  { label: "Funções Executivas", grupos: [
+    { sub: "Base neurodesenvolvimentar (Adele Diamond)", itens: [
+      "Mantém atenção por curtos períodos (30s a 2 min)",
+      "Necessita forte previsibilidade nas rotinas",
+      "Copia pequenas ações demonstradas pelo adulto",
+      "Lembra instruções de 1 passo",
+      "Inicia controle de impulsos (não jogar, não bater) com mediação",
+      "Precisa de ajuda para transições entre atividades"
+    ]}
+  ]},
+  { label: "Linguagem", grupos: [
+    { sub: "Linguagem oral", itens: [
+      "Vocabulário em rápida expansão",
+      "Forma frases curtas de 2 a 3 palavras",
+      "Usa pronomes iniciais (eu, meu)",
+      "Nomeia objetos do cotidiano",
+      "Responde a perguntas simples",
+      "Usa gestos para complementar a fala",
+      "Tenta cantar trechos de músicas familiares"
+    ]},
+    { sub: "Comunicação social", itens: [
+      "Usa linguagem para pedir ajuda",
+      "Comunica preferência (quero, não quero)",
+      "Reage a sons, músicas e histórias curtas",
+      "Participa de interações verbais espontâneas com o professor"
+    ]}
+  ]},
+  { label: "Motor", grupos: [
+    { sub: "Motricidade global", itens: [
+      "Corre com mais estabilidade",
+      "Sobe e desce degraus com apoio",
+      "Chuta bola com intenção",
+      "Muda de direção ao correr",
+      "Sobe em estruturas baixas com segurança crescente",
+      "Empurra, puxa e transporta objetos com força coordenada"
+    ]},
+    { sub: "Motricidade fina", itens: [
+      "Faz garatujas lineares e circulares",
+      "Empilha 4 a 6 blocos",
+      "Rasga papel com intenção",
+      "Folheia livros de páginas firmes",
+      "Usa colher com maior controle"
+    ]}
+  ]},
+  { label: "Expressão Artística", grupos: [
+    { sub: "Criatividade e expressão", itens: [
+      "Explora tintas, água, areia e massinha",
+      "Observa imagens e ilustrações com interesse",
+      "Experimenta cores e movimentos amplos",
+      "Gosta de livros com imagens simples e coloridas",
+      "Imita gestos, sons e movimentos"
+    ]},
+    { sub: "Brincadeira simbólica", itens: [
+      "Inicia brincadeiras de faz-de-conta simples",
+      "Alimenta bonecos, cobre, empurra carrinhos",
+      "Usa objetos substitutos (colher vira telefone)",
+      "Dramatiza ações do cotidiano"
+    ]}
+  ]},
+  { label: "Temporal/Espacial", grupos: [
+    { sub: "Temporal", itens: [
+      "Relaciona-se principalmente com o presente",
+      "Usa expressões iniciais de tempo (hoje, agora, já)",
+      "Compreende pequenas sequências: primeiro... depois..."
+    ]},
+    { sub: "Espacial", itens: [
+      "Compreende dentro/fora, em cima/embaixo",
+      "Localiza objetos quando solicitado",
+      "Explora o ambiente com curiosidade"
+    ]}
+  ]},
+  { label: "Autonomia", grupos: [
+    { sub: "Autonomia pessoal", itens: [
+      "Tenta tirar meias e algumas roupas",
+      "Coopera durante a troca",
+      "Ajuda a organizar pequenos objetos",
+      "Demonstra desconforto quando sujo ou molhado"
+    ]},
+    { sub: "Alimentação", itens: [
+      "Come com colher, derrubando pouco",
+      "Bebe no copo com supervisão",
+      "Inicia tentativas de servir-se com ajuda",
+      "Recusa ou aceita alimentos conforme preferências da idade"
+    ]},
+    { sub: "Higiene e sono", itens: [
+      "Lava e seca as mãos com apoio",
+      "Demonstra sinais iniciais de controle esfincteriano",
+      "Pede para ir ao banheiro (com inconsistências naturais)",
+      "Pode resistir ao repouso",
+      "Relaxa melhor em ambiente calmo e previsível"
+    ]}
+  ]},
+  { label: "Conduta Escolar", grupos: [
+    { sub: "Relação com o ambiente escolar", itens: [
+      "Relaciona-se de maneira próxima com o professor",
+      "Mantém-se em grupos pequenos por curtos períodos",
+      "Gosta de apresentar objetos e descobertas",
+      "Participa de histórias curtas",
+      "Faz pequenas tarefas com entusiasmo",
+      "A transição entre atividades requer mediação e acolhimento",
+      "Observa antes de participar das propostas"
+    ]}
+  ]}
+];
+
+// ─── FRASES COM TOKENS DE GÊNERO ─────────────────────────────────────────────
+const FRASES = {
+  "Expressa emoções básicas (alegria, tristeza, medo, irritação)": [
+    "{N} demonstra uma vida emocional rica e presente, expressando com autenticidade alegria, tristeza, medo e irritação no decorrer do dia.",
+    "A expressão emocional de {N} é genuína e variada — alegria, tristeza, medo e irritação aparecem de forma natural e legítima no cotidiano {dele/dela}."
+  ],
+  "Oscila rapidamente entre estados emocionais (típico da idade)": [
+    "As oscilações emocionais são frequentes em {N} e características {do/da} sua faixa etária, exigindo da professora uma presença atenta e acolhedora.",
+    "Como esperado para os 2 anos, {N} transita rapidamente entre diferentes estados emocionais, o que é observado com naturalidade e suporte."
+  ],
+  "Procura o adulto quando sente desconforto ou insegurança": [
+    "Diante do desconforto ou da insegurança, {N} busca o adulto como ponto de referência, revelando {um/uma} vínculo de confiança bem estabelecido.",
+    "Quando sente insegurança, {N} procura o adulto de referência, demonstrando que o vínculo afetivo com a professora está solidamente construído."
+  ],
+  "Manifesta forte necessidade de proteção e acolhimento": [
+    "{N} manifesta {sua/sua} necessidade de proteção e acolhimento de forma clara, respondendo bem às ofertas de colo, voz calma e presença próxima.",
+    "A necessidade de acolhimento de {N} é atendida com sensibilidade pela equipe, que reconhece esse movimento como parte saudável do desenvolvimento."
+  ],
+  "Inicia pequenas tentativas de autonomia, mas frustra-se com facilidade": [
+    "Surgem, aos poucos, tentativas de fazer {sozinho/sozinha} — e com elas a frustração quando algo não sai como esperado, momento que a professora acolhe com cuidado.",
+    "{N} já ensaia movimentos de autonomia, embora a frustração apareça com facilidade, algo compreensível e esperado para esta fase."
+  ],
+  "Pode reagir com choro quando contrariada": [
+    "O choro diante de situações contrárias à {sua} vontade é uma forma legítima de comunicação nesta fase, e {N} é apoiad{o/a} nesse processo.",
+    "Quando {contrariado/contrariada}, {N} pode reagir com choro — resposta natural para sua idade, que a professora acolhe com empatia e limite gentil."
+  ],
+  "Começa a tolerar pequenas esperas com ajuda do adulto": [
+    "Com o apoio do adulto, {N} começa a desenvolver a capacidade de esperar pequenos momentos, habilidade ainda em construção.",
+    "A tolerância à espera está emergindo em {N}, especialmente quando a professora anuncia e sustenta o tempo de transição com presença."
+  ],
+  "Reage intensamente a mudanças na rotina": [
+    "Mudanças na rotina geram reações intensas em {N}, o que reforça a importância da previsibilidade e da antecipação no ambiente escolar.",
+    "{N} reage com intensidade quando a rotina é alterada, sinal de que a estrutura do dia é um recurso importante para {sua} segurança afetiva."
+  ],
+  "Demonstra interesse crescente por outras crianças": [
+    "{N} demonstra interesse crescente pelos colegas, observando suas ações com atenção e buscando aproximação de forma gradual.",
+    "O interesse de {N} pelas outras crianças cresce a cada semana, manifestando-se em olhares, sorrisos e aproximações espontâneas."
+  ],
+  "Brinca paralelamente (ao lado, mas não com o colega)": [
+    "A brincadeira paralela é o modo predominante de {N} estar com os colegas — ao lado, observando e sendo observad{o/a}, sem ainda compartilhar o brincar.",
+    "{N} brinca ao lado dos colegas, em paralelo, o que é próprio do {seu/sua} momento de desenvolvimento e precursor das trocas interativas."
+  ],
+  "Imita ações de adultos e pares": [
+    "A imitação é uma linguagem privilegiada de {N}: {ele/ela} reproduz gestos, ações e expressões de adultos e colegas com atenção e prazer.",
+    "{N} aprende pelo espelho — imita com cuidado e intenção as ações de quem está ao {seu/sua} redor, seja criança ou adulto."
+  ],
+  "Compartilha descobertas com o professor": [
+    "Com frequência, {N} busca a professora para mostrar o que encontrou ou produziu, revelando o desejo de ser visto{o/a} e valorizado{o/a} em {suas} descobertas.",
+    "Compartilhar descobertas com a professora é um gesto recorrente em {N}, expressando confiança no vínculo e prazer na troca."
+  ],
+  "Necessita mediação frequente para dividir objetos": [
+    "Dividir ainda é um aprendizado em construção para {N}, e a mediação do adulto é fundamental nesse processo.",
+    "A partilha de objetos exige acompanhamento próximo da professora, algo absolutamente compreensível para a faixa dos 2 anos."
+  ],
+  "Observa as brincadeiras dos outros antes de participar": [
+    "{N} costuma observar antes de se engajar — uma postura reflexiva que precede {sua} entrada nas propostas com mais segurança.",
+    "Antes de participar, {N} observa com atenção o que acontece ao redor, postura que respeita o {seu/sua} tempo de entrada no grupo."
+  ],
+  "Busca o adulto como base de segurança afetiva": [
+    "O adulto funciona como base segura para {N}, que parte para a exploração a partir da certeza dessa presença confiável.",
+    "{N} usa o adulto como porto seguro — a partir dessa ancoragem afetiva, explora o ambiente com crescente confiança."
+  ],
+  "Agrupa objetos por cor ou tamanho quando convidado": [
+    "Quando convidado{o/a}, {N} já é capaz de agrupar objetos por cor ou tamanho, sinalizando o início do pensamento classificatório.",
+    "{N} demonstra habilidade inicial de classificação, agrupando objetos por atributos como cor e tamanho em situações propostas."
+  ],
+  "Reconhece noções simples: cheio/vazio, grande/pequeno, rápido/lento": [
+    "As noções de cheio e vazio, grande e pequeno, rápido e lento já fazem parte do vocabulário compreensivo de {N}, mobilizadas em brincadeiras do cotidiano.",
+    "{N} reconhece e aplica noções relacionais simples, o que revela o desenvolvimento do pensamento lógico inicial."
+  ],
+  "Reconhece padrões simples em músicas, rotinas e histórias": [
+    "Músicas, histórias e rotinas com estrutura repetitiva encantam {N}, que já antecipa padrões e demonstra memória sequencial.",
+    "{N} identifica padrões em músicas e histórias conhecidas, reagindo com alegria às repetições e antecipando o que vem a seguir."
+  ],
+  "Identifica onde objetos são guardados": [
+    "{N} já demonstra memória de localização, sabendo onde encontrar materiais e pertences do cotidiano escolar.",
+    "A capacidade de localizar objetos no espaço revela que {N} construiu representações mentais do ambiente ao {seu/sua} redor."
+  ],
+  "Demonstra curiosidade por fenômenos do cotidiano": [
+    "A curiosidade de {N} pelo mundo que {o/a} cerca é intensa: água que escorre, luz que muda, sons que surgem — tudo desperta {seu/sua} interesse investigativo.",
+    "{N} observa os fenômenos do cotidiano com admiração genuína, fazendo perguntas e buscando compreender o que acontece ao {seu/sua} redor."
+  ],
+  "Explora água, areia, massinha e blocos com intenção": [
+    "A exploração sensorial de {N} com água, areia, massinha e blocos é intensa e intencional — {ele/ela} testa, transforma e repete com envolvimento.",
+    "{N} mergulha nas experiências sensoriais com propósito: manipula materiais, observa transformações e retorna para aprofundar a investigação."
+  ],
+  "Observa, repete e testa ações": [
+    "O ciclo observar-repetir-testar é central na aprendizagem de {N}, que demonstra perseverança e método ao explorar o ambiente.",
+    "{N} aprende pela experimentação: observa atentamente, repete ações e testa variações, revelando uma postura genuinamente investigativa."
+  ],
+  "Investiga objetos do ambiente espontaneamente": [
+    "A investigação espontânea é uma marca de {N}: {ele/ela} se detém diante de objetos, os examina por diferentes ângulos e os experimenta com interesse.",
+    "{N} investe energia e atenção na investigação dos objetos ao {seu/sua} redor, fazendo disso uma forma autêntica de aprender sobre o mundo."
+  ],
+  "Faz perguntas simples (o que é?, cadê?)": [
+    "\"O que é isso?\" e \"cadê?\" são perguntas frequentes de {N}, revelando o uso da linguagem como ferramenta de exploração e descoberta.",
+    "{N} usa as perguntas como modo de conhecer — \"o que é isso?\" e \"cadê?\" surgem com frequência, sinalizando curiosidade e desenvolvimento linguístico."
+  ],
+  "Mantém atenção por curtos períodos (30s a 2 min)": [
+    "{N} mantém o foco em atividades por períodos curtos, compatíveis com {sua} faixa etária, e retorna com facilidade quando reengajad{o/a}.",
+    "A atenção de {N} concentra-se em janelas breves, o que é esperado para os 2 anos e respeita o ritmo neurológico desta fase."
+  ],
+  "Necessita forte previsibilidade nas rotinas": [
+    "A rotina estruturada e previsível é um recurso essencial para {N}, que se organiza melhor quando sabe o que vem a seguir.",
+    "{N} beneficia-se enormemente da previsibilidade da rotina — antecipações verbais e sequências fixas contribuem para {sua} segurança e engajamento."
+  ],
+  "Copia pequenas ações demonstradas pelo adulto": [
+    "A imitação de ações demonstradas pelo adulto é uma estratégia de aprendizagem presente em {N}, que reproduz gestos com atenção e intenção.",
+    "{N} aprende observando e copiando — pequenas ações demonstradas pela professora são incorporadas e repetidas com satisfação."
+  ],
+  "Lembra instruções de 1 passo": [
+    "{N} já é capaz de seguir instruções de um passo, o que revela o desenvolvimento inicial da memória de trabalho.",
+    "Instruções simples e diretas são compreendidas e executadas por {N}, sinal de que a memória operacional está em desenvolvimento."
+  ],
+  "Inicia controle de impulsos (não jogar, não bater) com mediação": [
+    "Com a mediação do adulto, {N} começa a regular impulsos como jogar objetos ou bater — aprendizagem que está em processo e exige paciência.",
+    "O controle de impulsos é uma conquista em construção para {N}: com apoio próximo da professora, começa a internalizar os limites do grupo."
+  ],
+  "Precisa de ajuda para transições entre atividades": [
+    "As transições entre atividades requerem suporte de {N} — a antecipação verbal e o acompanhamento do adulto tornam esses momentos mais tranquilos.",
+    "{N} navega melhor as trocas de atividade quando avisad{o/a} com antecedência e acompanhad{o/a} pelo adulto no processo de transição."
+  ],
+  "Vocabulário em rápida expansão": [
+    "O vocabulário de {N} está em franca expansão — novas palavras surgem a cada semana, enriquecendo {sua} capacidade de comunicação.",
+    "{N} apresenta um vocabulário em rápido crescimento, assimilando e usando novas palavras com naturalidade no cotidiano."
+  ],
+  "Forma frases curtas de 2 a 3 palavras": [
+    "{N} já organiza {sua} fala em frases de 2 a 3 palavras, estruturando melhor {suas} intenções comunicativas.",
+    "A construção de frases de 2 a 3 palavras está presente na comunicação de {N}, marcando um salto qualitativo no desenvolvimento da linguagem."
+  ],
+  "Usa pronomes iniciais (eu, meu)": [
+    "O uso dos pronomes \"eu\" e \"meu\" emerge na fala de {N}, sinalizando o desenvolvimento da noção de identidade e de diferenciação do outro.",
+    "{N} já utiliza pronomes pessoais iniciais, o que reflete o surgimento da consciência de si como indivíduo distinto dos outros."
+  ],
+  "Nomeia objetos do cotidiano": [
+    "A nomeação de objetos do cotidiano é uma habilidade consolidada em {N}, que usa a linguagem para organizar e se referir ao mundo ao redor.",
+    "{N} nomeia com segurança objetos presentes no dia a dia, demonstrando que a linguagem oral está cumprindo {sua} função representacional."
+  ],
+  "Responde a perguntas simples": [
+    "{N} responde a perguntas simples de forma consistente, evidenciando compreensão e disposição para o diálogo.",
+    "Perguntas simples são compreendidas e respondidas por {N}, revelando que a comunicação bidirecional está bem estabelecida."
+  ],
+  "Usa gestos para complementar a fala": [
+    "Gestos e fala caminham juntos na comunicação de {N}, que usa o corpo para complementar e enriquecer o que diz com palavras.",
+    "A comunicação gestual permanece como recurso valioso para {N}, que combina gesto e palavra para tornar {sua} mensagem mais precisa."
+  ],
+  "Tenta cantar trechos de músicas familiares": [
+    "{N} acompanha trechos de músicas conhecidas com entusiasmo, integrando memória melódica, ritmo e prazer na experiência musical.",
+    "O canto de fragmentos musicais aparece espontaneamente em {N}, revelando memória de letras e melodias e grande prazer na experiência sonora."
+  ],
+  "Usa linguagem para pedir ajuda": [
+    "{N} já utiliza a linguagem verbal para solicitar ajuda, demonstrando compreensão da fala como instrumento de interação social.",
+    "Pedir ajuda com palavras é uma conquista de {N}, que usa a linguagem de forma funcional para resolver situações do cotidiano."
+  ],
+  "Comunica preferência (quero, não quero)": [
+    "\"Quero\" e \"não quero\" são expressões frequentes e legítimas de {N}, que já afirma {suas} preferências com clareza.",
+    "{N} comunica {suas} preferências com assertividade, marcando o início da expressão da {sua} subjetividade pela linguagem."
+  ],
+  "Reage a sons, músicas e histórias curtas": [
+    "{N} reage com envolvimento a sons, músicas e histórias, demonstrando sensibilidade auditiva e capacidade de atenção compartilhada.",
+    "Músicas, sons e histórias curtas capturam a atenção de {N} com facilidade, revelando prazer estético e boa capacidade de escuta."
+  ],
+  "Participa de interações verbais espontâneas com o professor": [
+    "As trocas verbais espontâneas com a professora são frequentes em {N}, que busca o diálogo como forma de estar em relação.",
+    "{N} inicia e sustenta interações verbais com a professora, demonstrando que o vínculo afetivo nutre e potencializa o desenvolvimento linguístico."
+  ],
+  "Corre com mais estabilidade": [
+    "{N} corre com crescente estabilidade, demonstrando maior controle corporal e coordenação nos momentos de movimento livre.",
+    "A corrida de {N} já apresenta mais equilíbrio e controle, sinalizando o amadurecimento do sistema motor global."
+  ],
+  "Sobe e desce degraus com apoio": [
+    "Com apoio, {N} sobe e desce degraus com segurança crescente, exercitando o equilíbrio e a coordenação bilateral.",
+    "{N} navega degraus com apoio de forma cada vez mais confiante, habilidade que reflete o desenvolvimento da motricidade global."
+  ],
+  "Chuta bola com intenção": [
+    "{N} chuta a bola com intenção e direcionamento, revelando controle motor e planejamento de movimento.",
+    "O chute intencional de {N} demonstra coordenação e direcionamento do movimento — uma conquista motora significativa para a faixa etária."
+  ],
+  "Muda de direção ao correr": [
+    "A capacidade de mudar de direção durante a corrida revela maior controle motor e reatividade corporal em {N}.",
+    "{N} já é capaz de redirecionar o corpo durante a corrida, o que exige integração sensório-motora em desenvolvimento."
+  ],
+  "Sobe em estruturas baixas com segurança crescente": [
+    "{N} escala estruturas baixas com crescente confiança, exercitando o planejamento motor e a percepção do {proprio/propria} corpo no espaço.",
+    "Subir em estruturas baixas é uma conquista que {N} realiza com segurança progressiva, revelando coragem e controle corporal."
+  ],
+  "Empurra, puxa e transporta objetos com força coordenada": [
+    "Empurrar, puxar e transportar objetos são ações realizadas por {N} com força e coordenação, mobilizando o corpo de forma integrada.",
+    "{N} utiliza a força de forma coordenada ao empurrar, puxar e transportar objetos, demonstrando desenvolvimento motor global consistente."
+  ],
+  "Faz garatujas lineares e circulares": [
+    "As garatujas de {N} já apresentam traços lineares e circulares, marcando o início do controle intencional do gesto gráfico.",
+    "{N} produz garatujas com movimentos lineares e circulares, revelando o desenvolvimento da coordenação motora fina e do prazer pelo registro."
+  ],
+  "Empilha 4 a 6 blocos": [
+    "A capacidade de empilhar 4 a 6 blocos demonstra que {N} está desenvolvendo equilíbrio fino, paciência e controle de movimento.",
+    "{N} empilha blocos com precisão crescente, revelando controle motor fino, concentração e capacidade de ajuste contínuo."
+  ],
+  "Rasga papel com intenção": [
+    "O rasgar de papel com intenção é uma atividade que {N} realiza com satisfação, exercitando a força e a coordenação das mãos.",
+    "{N} rasga papel de forma intencional, combinando força, controle e satisfação sensorial."
+  ],
+  "Folheia livros de páginas firmes": [
+    "{N} manuseia livros de páginas firmes com cuidado crescente, desenvolvendo a coordenação fina e o prazer pela experiência do livro.",
+    "Folhear livros é uma atividade que {N} realiza com habilidade, demonstrando controle motor fino e interesse genuíno pela leitura de imagens."
+  ],
+  "Usa colher com maior controle": [
+    "O uso da colher durante as refeições revela controle motor em desenvolvimento — {N} já leva os alimentos à boca com maior precisão.",
+    "{N} maneja a colher com crescente controle, o que representa uma conquista importante tanto para a autonomia quanto para a motricidade fina."
+  ],
+  "Explora tintas, água, areia e massinha": [
+    "A exploração sensorial com tintas, água, areia e massinha é um terreno fértil para {N}, que mergulha nessas experiências com inteireza.",
+    "{N} habita plenamente as experiências sensoriais — tintas, água, areia e massinha são materiais que mobilizam {seu/sua} corpo e {sua} curiosidade."
+  ],
+  "Observa imagens e ilustrações com interesse": [
+    "{N} detém o olhar sobre imagens e ilustrações com interesse genuíno, revelando sensibilidade estética e atenção ao detalhe.",
+    "Livros de imagens e ilustrações capturam a atenção de {N} de forma especial, contemplados com cuidado e curiosidade."
+  ],
+  "Experimenta cores e movimentos amplos": [
+    "{N} experimenta cores e movimentos amplos nas atividades plásticas, expressando-se com liberdade e espontaneidade no papel.",
+    "A expressão plástica de {N} é marcada por movimentos amplos e escolhas cromáticas livres, revelando prazer no processo criativo."
+  ],
+  "Gosta de livros com imagens simples e coloridas": [
+    "Livros com imagens simples e coloridas encantam {N}, que os folheia com atenção e prazer, comentando o que observa.",
+    "{N} demonstra apreço especial por livros ilustrados — a relação com as imagens revela o início de {um/uma} leitor{/a} do mundo visual."
+  ],
+  "Imita gestos, sons e movimentos": [
+    "A imitação de gestos, sons e movimentos é uma expressão artística natural de {N}, que reproduz com alegria o que vê e ouve.",
+    "{N} imita com entusiasmo gestos, sons e movimentos — forma de aprendizagem e de expressão que integra corpo, voz e imaginação."
+  ],
+  "Inicia brincadeiras de faz-de-conta simples": [
+    "As primeiras brincadeiras de faz-de-conta surgem em {N} — um salto qualitativo no desenvolvimento simbólico e imaginativo.",
+    "{N} começa a habitar o universo do faz-de-conta, usando a imaginação para transformar objetos e situações em cenários lúdicos."
+  ],
+  "Alimenta bonecos, cobre, empurra carrinhos": [
+    "{N} cuida dos bonecos, os alimenta e os cobre — gestos que revelam o início da função simbólica e a internalização dos cuidados recebidos.",
+    "Alimentar bonecos, cobri-los e empurrar carrinhos são ações simbólicas de {N} que ecoam os cuidados vividos e imaginados."
+  ],
+  "Usa objetos substitutos (colher vira telefone)": [
+    "O uso de objetos substitutos marca o florescimento do pensamento simbólico em {N}.",
+    "{N} já transforma objetos pela força da imaginação, capacidade que sinaliza um salto fundamental no desenvolvimento cognitivo."
+  ],
+  "Dramatiza ações do cotidiano": [
+    "{N} dramatiza ações do cotidiano integrando memória, imaginação e corpo na brincadeira simbólica.",
+    "As dramatizações de cenas cotidianas revelam que {N} já internaliza rotinas e as recria simbolicamente."
+  ],
+  "Relaciona-se principalmente com o presente": [
+    "{N} vive o tempo de forma presente e imediata, o que é próprio da {sua} faixa etária e orienta as estratégias de mediação pedagógica.",
+    "O tempo de {N} é, essencialmente, o agora — presença plena no momento, característica fundamental desta etapa do desenvolvimento."
+  ],
+  "Usa expressões iniciais de tempo (hoje, agora, já)": [
+    "\"Hoje\", \"agora\" e \"já\" são marcadores temporais que surgem na fala de {N}, sinalizando o início da organização do tempo pela linguagem.",
+    "{N} já utiliza expressões de tempo como \"hoje\", \"agora\" e \"já\", revelando que a noção temporal começa a ser organizada cognitivamente."
+  ],
+  "Compreende pequenas sequências: primeiro... depois...": [
+    "A noção de sequência começa a ser compreendida por {N}, especialmente quando anunciada com clareza pelo adulto.",
+    "{N} responde bem à estrutura sequencial quando mediada pelo adulto, compreendendo a lógica do primeiro... depois..."
+  ],
+  "Compreende dentro/fora, em cima/embaixo": [
+    "As noções espaciais de dentro e fora, em cima e embaixo estão presentes na compreensão de {N}, mobilizadas no corpo e na ação.",
+    "{N} demonstra domínio das noções espaciais básicas, aplicando-as com naturalidade nas brincadeiras e no cotidiano."
+  ],
+  "Localiza objetos quando solicitado": [
+    "{N} localiza objetos quando solicitad{o/a}, demonstrando memória espacial e organização mental do ambiente escolar.",
+    "A capacidade de encontrar objetos no espaço quando pedid{o/a} revela que {N} construiu uma representação interna do ambiente ao {seu/sua} redor."
+  ],
+  "Explora o ambiente com curiosidade": [
+    "{N} explora o ambiente escolar com curiosidade e sem hesitação, revelando segurança afetiva e impulso investigativo natural.",
+    "O ambiente é um convite permanente para {N}, que o percorre com olhos {curioso/curiosa}s e disposição para descobrir o que há em cada canto."
+  ],
+  "Tenta tirar meias e algumas roupas": [
+    "{N} já demonstra iniciativa para tirar meias e algumas peças de roupa, exercitando a autonomia nos cuidados pessoais.",
+    "A tentativa de se vestir e despir {sozinho/sozinha} é uma conquista emergente em {N}, que exercita a independência com entusiasmo."
+  ],
+  "Coopera durante a troca": [
+    "Durante a troca de roupa, {N} coopera de forma crescente, participando ativamente do processo ao {seu/sua} nível de habilidade.",
+    "{N} é {um/uma} parceiro{/a} ativ{o/a} durante a troca, revelando disposição para a autonomia."
+  ],
+  "Ajuda a organizar pequenos objetos": [
+    "{N} participa com prazer da organização de pequenos objetos, demonstrando senso de pertencimento ao espaço e à rotina coletiva.",
+    "Guardar brinquedos e organizar materiais são tarefas que {N} realiza com satisfação, revelando senso de responsabilidade."
+  ],
+  "Demonstra desconforto quando sujo ou molhado": [
+    "O desconforto diante da sujeira ou umidade já é percebido por {N}, sinal positivo para o processo de controle esfincteriano.",
+    "{N} comunica desconforto quando está {molhado/molhada}, percepção corporal importante que antecede o controle esfincteriano."
+  ],
+  "Come com colher, derrubando pouco": [
+    "{N} utiliza a colher nas refeições com crescente precisão, derrubando pouco e demonstrando autonomia alimentar em desenvolvimento.",
+    "A refeição de {N} acontece com uso consistente da colher — a autonomia à mesa avança de forma saudável e prazerosa."
+  ],
+  "Bebe no copo com supervisão": [
+    "Com supervisão, {N} bebe no copo de forma satisfatória, desenvolvendo controle e independência no momento da alimentação.",
+    "{N} utiliza o copo com crescente habilidade sob supervisão, conquistando autonomia progressiva nos momentos de hidratação."
+  ],
+  "Inicia tentativas de servir-se com ajuda": [
+    "Com apoio, {N} já faz tentativas de se servir, revelando iniciativa e desejo de participar ativamente do momento da refeição.",
+    "{N} demonstra interesse em servir-se {sozinho/sozinha} — tendência que a professora acolhe e estimula como parte do desenvolvimento da autonomia."
+  ],
+  "Recusa ou aceita alimentos conforme preferências da idade": [
+    "As preferências e recusas alimentares de {N} são reconhecidas como parte da {sua} individualidade, respeitadas no contexto do cuidado coletivo.",
+    "{N} expressa com clareza {suas} preferências alimentares — momento em que a escola respeita a subjetividade e amplia repertório."
+  ],
+  "Lava e seca as mãos com apoio": [
+    "Com apoio do adulto, {N} realiza a lavagem e secagem das mãos, incorporando esse hábito à rotina com naturalidade.",
+    "{N} participa ativamente da higiene das mãos quando mediado{o/a} pelo adulto, assimilando esse cuidado como parte da rotina escolar."
+  ],
+  "Demonstra sinais iniciais de controle esfincteriano": [
+    "{N} apresenta sinais iniciais de controle esfincteriano, etapa acompanhada com sensibilidade e sem pressão pela equipe.",
+    "O controle esfincteriano está em processo para {N} — a escola acompanha esse desenvolvimento com paciência e respeito ao tempo da criança."
+  ],
+  "Pede para ir ao banheiro (com inconsistências naturais)": [
+    "{N} já sinaliza a necessidade de ir ao banheiro, embora com inconsistências naturais e esperadas para {sua} faixa etária.",
+    "O pedido para ir ao banheiro surge em {N} com frequência crescente, sinal positivo de que o controle esfincteriano avança no {seu/sua} ritmo."
+  ],
+  "Pode resistir ao repouso": [
+    "O repouso pode encontrar resistência em {N}, o que é acolhido com estratégias de transição suave e ambiente calmo.",
+    "{N} por vezes resiste ao momento de repouso, algo compreensível para a idade e contornado com rotinas de acolhimento e acalmia."
+  ],
+  "Relaxa melhor em ambiente calmo e previsível": [
+    "Ambientes calmos e previsíveis potencializam o relaxamento de {N}, que responde bem à redução de estímulos e à voz suave do adulto.",
+    "{N} acalma-se com mais facilidade em contextos de baixa estimulação e alta previsibilidade — a rotina estruturada favorece {seu/sua} descanso."
+  ],
+  "Relaciona-se de maneira próxima com o professor": [
+    "O vínculo de {N} com a professora é de proximidade e confiança — {ele/ela} busca presença, olhar e acolhimento com frequência.",
+    "{N} mantém uma relação próxima e afetiva com a professora, vínculo que sustenta {sua} segurança para explorar o ambiente."
+  ],
+  "Mantém-se em grupos pequenos por curtos períodos": [
+    "Em grupos pequenos, {N} consegue manter-se engajad{o/a} por períodos progressivamente maiores, desenvolvendo habilidades de convivência coletiva.",
+    "{N} participa de situações em pequenos grupos com crescente tolerância e interesse, construindo gradualmente {sua} inserção no coletivo."
+  ],
+  "Gosta de apresentar objetos e descobertas": [
+    "Apresentar {seus/suas} achados e produções é um gesto recorrente e prazeroso de {N}, que busca o olhar do adulto para validar e compartilhar.",
+    "{N} celebra {suas} descobertas mostrando-as — objetos encontrados, produções feitas — revelando orgulho e desejo de ser reconhecid{o/a}."
+  ],
+  "Participa de histórias curtas": [
+    "Histórias curtas capturam a atenção de {N}, que acompanha a narrativa com expressão atenta e reagindo às situações com o corpo e a voz.",
+    "{N} participa dos momentos de contação de história com envolvimento genuíno, antecipando cenas e expressando emoções."
+  ],
+  "Faz pequenas tarefas com entusiasmo": [
+    "Pequenas responsabilidades do cotidiano são assumidas por {N} com entusiasmo, revelando senso de pertencimento e disposição para contribuir.",
+    "{N} abraça tarefas simples com prazer, expressando protagonismo e alegria no fazer."
+  ],
+  "A transição entre atividades requer mediação e acolhimento": [
+    "As transições entre atividades pedem atenção especial a {N}, que se beneficia de avisos antecipados e presença próxima do adulto.",
+    "{N} navega as mudanças de atividade com mais tranquilidade quando mediad{o/a} — antecipação e acolhimento são recursos essenciais nesses momentos."
+  ],
+  "Observa antes de participar das propostas": [
+    "{N} costuma observar antes de se lançar — postura que revela critério, segurança interna e um jeito {proprio/propria} de entrar nas experiências.",
+    "O olhar precede a ação em {N}: {ele/ela} observa, avalia e então se engaja, demonstrando um temperamento reflexivo e um modo singular de aprender."
+  ]
+};
+
+const ABERTURAS = [
+  "{O/A} {N} chegou ao {P} trazendo consigo {sua} singularidade e {seu/sua} ritmo {proprio/propria} de aprender. Ao longo deste período, foi possível observar com cuidado {seu/sua} desenvolvimento em diferentes dimensões, registradas a seguir a partir das Trilhas do Desenvolvimento.",
+  "O {P} foi um tempo de muitas descobertas para {N}. A partir da observação atenta do cotidiano escolar, foi possível identificar avanços significativos em {seu/sua} desenvolvimento, que este relato busca narrar com fidelidade e afeto.",
+  "Ao longo do {P}, {N} habitou o espaço escolar com curiosidade, afeto e um jeito {proprio/propria} de estar no mundo. Este relato narrativo reúne as observações da professora sobre {seu/sua} desenvolvimento neste período.",
+  "Este relato tem como intenção narrar o desenvolvimento de {N} ao longo do {P}, a partir da observação cuidadosa da professora nas situações do cotidiano escolar. Cada anotação aqui reunida é um retrato desse momento único."
+];
+
+const ENCERRAMENTOS = [
+  "{N} está em pleno florescimento — cada dia traz novas possibilidades, e acompanhar esse processo é um privilégio. A escola segue ao {seu/sua} lado, atenta e acolhedora, celebrando cada pequena grande conquista.",
+  "Este período foi marcado por descobertas que pertencem apenas a {N}. Que o próximo ciclo traga ainda mais oportunidades de crescimento, exploração e encontro — sempre no tempo e no ritmo desta criança singular.",
+  "Acompanhar {N} neste período foi uma experiência enriquecedora. {Ele/Ela} segue {seu/sua} caminho com inteireza, e a escola está comprometida em ser um espaço de escuta, cuidado e aprendizagem genuína.",
+  "{N} é {um/uma} criança que nos surpreende a cada dia. Este relato é apenas um retrato parcial de quem {ele/ela} é — muito mais há de vir, e a escola estará presente para acolher e celebrar cada nova conquista."
+];
+
+// ─── LÓGICA ──────────────────────────────────────────────────────────────────
+const TOTAL = DOMINIOS.reduce((a,d)=>a+d.grupos.reduce((b,g)=>b+g.itens.length,0),0);
+const marcados = {};
+
+function construir() {
+  const tabsRow = document.getElementById('tabs-row');
+  const wrap = document.getElementById('domains-wrap');
+  document.getElementById('plbl').textContent = '0 / ' + TOTAL;
+  DOMINIOS.forEach((dom, di) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (di===0?' ativa':'');
+    btn.textContent = dom.label;
+    btn.onclick = () => trocarAba(di);
+    tabsRow.appendChild(btn);
+    const sec = document.createElement('div');
+    sec.className = 'domain-section' + (di===0?' vis':'');
+    sec.id = 'sec-'+di;
+    let html = `<div class="domain-titulo">${di+1}. ${dom.label}</div>`;
+    dom.grupos.forEach((g, gi) => {
+      html += `<div class="sub-lbl">${g.sub}</div>`;
+      g.itens.forEach((item, ii) => {
+        const id = `ck_${di}_${gi}_${ii}`;
+        marcados[id] = false;
+        html += `<div class="item-row" id="row_${id}" onclick="alternar(event,'${id}')"><input type="checkbox" id="${id}"><label for="${id}">${item}</label></div>`;
+      });
+    });
+    sec.innerHTML = html;
+    wrap.appendChild(sec);
+  });
+}
+
+function trocarAba(di) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('ativa',i===di));
+  document.querySelectorAll('.domain-section').forEach((s,i)=>s.classList.toggle('vis',i===di));
+}
+
+function alternar(e, id) {
+  const el = document.getElementById(id);
+  if (e.target !== el) el.checked = !el.checked;
+  marcados[id] = el.checked;
+  document.getElementById('row_'+id).classList.toggle('marcado', el.checked);
+  const n = Object.values(marcados).filter(Boolean).length;
+  document.getElementById('pfill').style.width = Math.round(n/TOTAL*100)+'%';
+  document.getElementById('plbl').textContent = n+' / '+TOTAL;
+}
+
+function pick(arr, seed) { return arr[seed % arr.length]; }
+
+function gerarRelato() {
+  const nomeRaw = document.getElementById('f-nome').value.trim();
+  const nome = nomeRaw || (SEXO==='M' ? 'o aluno' : 'a aluna');
+  const periodo = document.getElementById('f-periodo').value;
+  const obs = document.getElementById('obs').value.trim();
+
+  const selecionados = [];
+  DOMINIOS.forEach((d,di) => d.grupos.forEach((g,gi) => g.itens.forEach((item,ii) => {
+    if (marcados[`ck_${di}_${gi}_${ii}`]) selecionados.push(item);
+  })));
+
+  if (!selecionados.length && !obs) {
+    const e = document.getElementById('erro-box');
+    e.textContent = 'Selecione ao menos um indicador ou adicione observações complementares.';
+    e.style.display = 'block'; return;
+  }
+  document.getElementById('erro-box').style.display = 'none';
+
+  const porDominio = DOMINIOS.map((d,di) => {
+    const itens = [];
+    d.grupos.forEach((g,gi) => g.itens.forEach((item,ii) => {
+      if (marcados[`ck_${di}_${gi}_${ii}`]) itens.push(item);
+    }));
+    return { label: d.label, itens };
+  }).filter(d => d.itens.length > 0);
+
+  let seed = 0;
+  for (let c of nome) seed += c.charCodeAt(0);
+  const N = nome.split(' ')[0];
+
+  let partes = [];
+  const abertura = pick(ABERTURAS, seed).replace(/{N}/g, N).replace(/{P}/g, periodo);
+  partes.push(aplicarGenero(abertura, SEXO));
+
+  const blocos = [
+    { dominios: ["Socioemocional", "Conduta Escolar"] },
+    { dominios: ["Cognitivo", "Funções Executivas", "Linguagem"] },
+    { dominios: ["Motor", "Expressão Artística"] },
+    { dominios: ["Temporal/Espacial", "Autonomia"] }
+  ];
+
+  blocos.forEach((bloco, bi) => {
+    const frases = [];
+    bloco.dominios.forEach(nomeDom => {
+      const dom = porDominio.find(d => d.label === nomeDom);
+      if (!dom) return;
+      dom.itens.forEach((item, ii) => {
+        const opcoes = FRASES[item];
+        if (opcoes) {
+          const frase = pick(opcoes, seed + bi + ii).replace(/{N}/g, N);
+          frases.push(aplicarGenero(frase, SEXO));
+        }
+      });
+    });
+    if (frases.length > 0) partes.push(frases.join(' '));
+  });
+
+  // Observações complementares: integradas ao último parágrafo temático
+  if (obs) {
+    const obsFormatada = obs.charAt(0).toLowerCase() + obs.slice(1);
+    const obsFinal = /[.!?]$/.test(obsFormatada.trim()) ? obsFormatada.trim() : obsFormatada.trim() + '.';
+    const conectores = [
+      ' Vale acrescentar que ',
+      ' A professora destaca ainda que ',
+      ' Completando este retrato, ',
+      ' Além disso, '
+    ];
+    const conector = conectores[seed % conectores.length];
+    // Funde ao último parágrafo temático (o último item de partes antes do encerramento)
+    if (partes.length > 1) {
+      partes[partes.length - 1] += conector + obsFinal;
+    } else {
+      partes.push(obsFinal);
+    }
+  }
+
+  const enc = pick(ENCERRAMENTOS, seed + 1).replace(/{N}/g, N);
+  partes.push(aplicarGenero(enc, SEXO));
+
+  document.getElementById('relato-txt').textContent = partes.join('\n\n');
+  const box = document.getElementById('relato-box');
+  box.style.display = 'block';
+  box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function copiar() {
+  const t = document.getElementById('relato-txt').textContent;
+  const b = document.getElementById('btn-cp');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => feedback(b)).catch(() => fallback(t, b));
+  } else { fallback(t, b); }
+}
+function feedback(btn) {
+  btn.classList.add('ok'); btn.textContent = '✓ Copiado!';
+  setTimeout(() => { btn.classList.remove('ok'); btn.textContent = 'Copiar texto'; }, 2000);
+}
+function fallback(texto, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = texto; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); feedback(btn); } catch(e) { alert('Selecione o texto manualmente e copie com Ctrl+C.'); }
+  document.body.removeChild(ta);
+}
+
+function limpar() {
+  if (!confirm('Limpar todos os indicadores marcados?')) return;
+  Object.keys(marcados).forEach(id => {
+    marcados[id] = false;
+    const el = document.getElementById(id); if (el) el.checked = false;
+    const row = document.getElementById('row_'+id); if (row) row.classList.remove('marcado');
+  });
+  document.getElementById('obs').value = '';
+  document.getElementById('relato-box').style.display = 'none';
+  document.getElementById('relato-txt').textContent = '';
+  document.getElementById('pfill').style.width = '0%';
+  document.getElementById('plbl').textContent = '0 / '+TOTAL;
+  document.getElementById('erro-box').style.display = 'none';
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', construir);
+} else {
+  construir();
+}
+</script>
+</body>
+</html>
